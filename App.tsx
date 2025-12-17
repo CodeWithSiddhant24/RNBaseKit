@@ -1,45 +1,40 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
+ * App Entry Point
+ * Main application component with providers and initialization
  *
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import React, { useEffect } from 'react';
+import { StatusBar } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { AppProvider } from './src/app/providers';
+import { RootNavigator } from './src/app/navigation';
+import { networkMonitor } from './src/app/services/network';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+/**
+ * App Component
+ * Root component that initializes app-level services and providers
+ */
+function App(): React.JSX.Element {
+  // Initialize network monitoring
+  useEffect(() => {
+    networkMonitor.start();
+
+    // Cleanup on unmount
+    return () => {
+      networkMonitor.stop();
+    };
+  }, []);
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AppProvider>
+        <StatusBar barStyle="dark-content" />
+        <RootNavigator />
+      </AppProvider>
+    </GestureHandlerRootView>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
